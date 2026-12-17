@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hostel Care Dashboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef2ef;--surface:#fff;--ink:#1c2b2a;--muted:#5d6e6b;--line:#d3dcd8;--teal:#0f766e;--on-full:#fff;--part:#8fd0c6;--on-part:#12332f;--vac:#e4ebe8;--maint:#d98e04;--urgent:#b4443a;--ok:#2e7d4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101817;--surface:#17221f;--ink:#e6efec;--muted:#93a8a3;--line:#2a3a36;--teal:#4fd1c0;--on-full:#0c2623;--part:#2f7f75;--on-part:#e6efec;--vac:#22302d;--maint:#e0a21f;--urgent:#e57b70;--ok:#6fcf97}}
+:root[data-theme="dark"]{--bg:#101817;--surface:#17221f;--ink:#e6efec;--muted:#93a8a3;--line:#2a3a36;--teal:#4fd1c0;--on-full:#0c2623;--part:#2f7f75;--on-part:#e6efec;--vac:#22302d;--maint:#e0a21f;--urgent:#e57b70;--ok:#6fcf97}
+:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.1}
+header p{margin:4px 0 0;color:var(--muted)}
+h2{font-size:1.05rem;font-weight:600;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat b{display:block;font-size:1.7rem;font-weight:800;line-height:1.15}
+.stat span{color:var(--muted);font-size:.9rem}
+.bar{height:6px;border-radius:3px;background:var(--vac);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal)}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.floor{display:grid;grid-template-columns:44px repeat(8,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
+.floor small{color:var(--muted);font-size:.8rem}
+.room{border:0;border-radius:6px;padding:0;aspect-ratio:1;font:600 .72rem/1 inherit;font-family:inherit;cursor:pointer;color:var(--ink);background:var(--vac);min-width:0}
+.room.full{background:var(--teal);color:var(--on-full)}
+.room.part{background:var(--part);color:var(--on-part)}
+.room.maint{background:repeating-linear-gradient(45deg,var(--maint) 0 5px,transparent 5px 9px),var(--vac);color:var(--ink)}
+.room[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.detail{border-top:1px solid var(--line);padding-top:12px;min-height:64px}
+.detail p{margin:2px 0;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button,.act{font:inherit;font-size:.85rem;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0}
+li.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+li.row:first-child{border-top:0}
+li .t{font-weight:600}
+li .m{color:var(--muted);font-size:.85rem}
+.tag{font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
+.tag.high{color:var(--urgent)}.tag.med{color:var(--maint)}.tag.low{color:var(--muted)}.tag.done{color:var(--ok)}
+.empty{color:var(--muted);padding:12px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.meal{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.meal:first-of-type{border-top:0}
+.meal span:first-child{color:var(--muted)}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+main.wrap{width:100%;min-width:0}
+.view[hidden]{display:none}
+.side{background:#12302d;color:#d7e8e4;padding:24px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;align-self:start}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px 28px}
+.logo{width:42px;height:42px;border-radius:12px;background:#7fe0cf;color:#12302d;display:grid;place-items:center;flex:none}
+.logo svg{width:24px;height:24px}
+.brand b{display:block;font-size:1.25rem;font-weight:800;line-height:1.1;color:#fff}
+.brand span{font-size:.82rem;color:#9fc2bb}
+.menu-label{font-size:.85rem;color:#8fb3ab;padding:0 12px;margin:0 0 8px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:#cfe3de;text-decoration:none;font-weight:600;position:relative}
+.nav a:hover{background:rgba(255,255,255,.07)}
+.nav a:focus-visible{outline:3px solid #7fe0cf;outline-offset:2px}
+.nav a[aria-current="page"]{background:rgba(127,224,207,.16);color:#fff}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:-16px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#7fe0cf}
+.nav svg{width:20px;height:20px;flex:none}
+.badge{margin-left:auto;background:#e0a21f;color:#2a1c00;font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 8px}
+.profile{margin-top:auto;background:rgba(255,255,255,.07);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center}
+.avatar{width:40px;height:40px;border-radius:50%;background:#7fe0cf;color:#12302d;font-weight:800;display:grid;place-items:center;flex:none}
+.profile b{display:block;color:#fff;line-height:1.2}
+.profile span{font-size:.8rem;color:#9fc2bb}
+.form{display:grid;gap:14px;max-width:520px}
+label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.primary{font:inherit;font-weight:600;background:var(--teal);color:var(--on-full);border:0;border-radius:8px;padding:10px 16px;cursor:pointer;justify-self:start}
+.note{color:var(--ok);font-weight:600;min-height:1.4em}
+@media (max-width:820px){.app{grid-template-columns:1fr}.side{position:static;height:auto;padding:14px 12px}.brand{padding-bottom:12px}.menu-label,.profile{display:none}.nav{flex-direction:row;overflow-x:auto}.nav a{white-space:nowrap}.nav a[aria-current="page"]::before{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg></div>
+    <div><b>HostelCare</b><span>Complaint management</span></div>
+  </div>
+  <p class="menu-label">Menu</p>
+  <nav class="nav" aria-label="Main menu">
+    <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+    <a href="#complaints" data-v="complaints"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>Complaints<span class="badge" id="navBadge">0</span></a>
+    <a href="#submit" data-v="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Submit complaint</a>
+  </nav>
+  <div class="profile"><div class="avatar">HC</div><div><b>Hostel Admin</b><span>Administrator</span></div></div>
+</aside>
+<main class="wrap">
+<div class="view" id="v-overview">
+<header>
+  <div><h1>Overview</h1><p id="date">Warden’s desk</p></div>
+</header>
+
+<section class="stats" aria-label="Today at a glance">
+  <div class="stat"><b id="sBeds"></b><span>Beds occupied</span><div class="bar"><i id="sBar"></i></div></div>
+  <div class="stat"><b id="sOpen"></b><span>Open complaints</span></div>
+  <div class="stat"><b id="sVis"></b><span>Visitors inside now</span></div>
+  <div class="stat"><b>23</b><span>Students with fees due</span></div>
+</section>
+
+<div class="grid">
+  <section class="card" aria-labelledby="hRooms">
+    <h2 id="hRooms">Room map</h2>
+    <div id="map"></div>
+    <div class="legend">
+      <span><i style="background:var(--teal)"></i>Full</span>
+      <span><i style="background:var(--part)"></i>Beds free</span>
+      <span><i style="background:var(--vac);border:1px solid var(--line)"></i>Empty</span>
+      <span><i style="background:var(--maint)"></i>Under repair</span>
+    </div>
+    <div class="detail" id="detail" aria-live="polite"><p>Select a room to see who is staying there.</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="hComp">
+    <h2 id="hComp">Complaints</h2>
+    <div class="tabs" id="tabs">
+      <button data-f="open" aria-pressed="true">Open</button>
+      <button data-f="done" aria-pressed="false">Resolved</button>
+      <button data-f="all" aria-pressed="false">All</button>
+    </div>
+    <ul id="comp"></ul>
+  </section>
+</div>
+
+<div class="two">
+  <section class="card" aria-labelledby="hVis">
+    <h2 id="hVis">Visitor log</h2>
+    <ul id="vis"></ul>
+  </section>
+  <section class="card" aria-labelledby="hMess">
+    <h2 id="hMess">Today’s mess menu</h2>
+    <div class="meal"><span>Breakfast</span><span>Idli, sambar, chutney</span></div>
+    <div class="meal"><span>Lunch</span><span>Rice, dal, beans fry, curd</span></div>
+    <div class="meal"><span>Snacks</span><span>Tea, banana</span></div>
+    <div class="meal"><span>Dinner</span><span>Chapati, paneer curry, rice</span></div>
+  </section>
+</div>
+</div>
+
+<div class="view" id="v-complaints" hidden>
+<header><div><h1>Complaints</h1><p>Every complaint, newest first.</p></div></header>
+<section class="card"><ul id="compAll"></ul></section>
+</div>
+
+<div class="view" id="v-submit" hidden>
+<header><div><h1>Submit complaint</h1><p>Log a new issue for a room.</p></div></header>
+<section class="card">
+<form class="form" id="form">
+  <label>Room number<input id="fRoom" required inputmode="numeric" placeholder="e.g. 204"></label>
+  <label>Category<select id="fCat"><option>Electrical</option><option>Plumbing</option><option>Internet</option><option>Furniture</option><option>Cleaning</option><option>Other</option></select></label>
+  <label>Priority<select id="fPri"><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High</option></select></label>
+  <label>What’s wrong?<textarea id="fDesc" rows="3" required></textarea></label>
+  <button class="primary" type="submit">Submit complaint</button>
+  <div class="note" id="fNote" role="status"></div>
+</form>
+</section>
+</div>
+</main>
+</div>
+
+<script>
+var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280}
+var pool=["Arjun R.","Kiran M.","Rahul S.","Vikram T.","Sanjay P.","Naveen K.","Harsha B.","Manoj D.","Teja V.","Ravi C.","Pranav G.","Sai L.","Deepak N.","Karthik Y.","Anil J.","Mohan E."];
+var rooms=[],floors=[1,2,3,4],per=8,bedsPer=3;
+floors.forEach(function(f){for(var n=1;n<=per;n++){
+  var r=rnd(),st,occ;
+  if(r<.12){st="maint";occ=0}else if(r<.2){st="vac";occ=0}else if(r<.45){st="part";occ=1+Math.floor(rnd()*2)}else{st="full";occ=bedsPer}
+  var people=[];for(var i=0;i<occ;i++)people.push(pool[Math.floor(rnd()*pool.length)]);
+  rooms.push({id:f*100+n,f:f,st:st,occ:occ,people:people});
+}});
+var complaints=[
+ {id:1,room:204,issue:"Ceiling fan not working",p:"med",done:false},
+ {id:2,room:312,issue:"Water leak from bathroom tap",p:"high",done:false},
+ {id:3,room:107,issue:"Wi-Fi drops every evening",p:"low",done:false},
+ {id:4,room:405,issue:"Window latch broken",p:"med",done:false},
+ {id:5,room:218,issue:"Light fixture flickering",p:"low",done:true},
+ {id:6,room:301,issue:"No hot water in morning",p:"high",done:false}
+];
+var visitors=[
+ {id:1,name:"Mr. Reddy",to:"Arjun R.",room:"Room 204",time:"10:15",out:false},
+ {id:2,name:"Lakshmi",to:"Sai L.",room:"Room 112",time:"11:40",out:false},
+ {id:3,name:"Courier",to:"Front desk",room:"—",time:"12:05",out:true}
+];
+var filter="open";
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+
+function renderMap(sel){
+  var m=$("map");m.textContent="";
+  floors.slice().reverse().forEach(function(f){
+    var row=el("div","floor");row.appendChild(el("small","","Floor "+f));
+    rooms.filter(function(r){return r.f===f}).forEach(function(r){
+      var b=el("button","room "+r.st,r.id);b.setAttribute("aria-pressed",String(sel===r.id));
+      b.setAttribute("aria-label","Room "+r.id+", "+r.occ+" of "+bedsPer+" beds occupied"+(r.st==="maint"?", under repair":""));
+      b.onclick=function(){renderMap(r.id);showRoom(r)};row.appendChild(b);
+    });m.appendChild(row);
+  });
+}
+function showRoom(r){
+  var d=$("detail");d.textContent="";
+  d.appendChild(el("b","","Room "+r.id));
+  if(r.st==="maint")d.appendChild(el("p","","Under repair. Not available for allotment."));
+  else if(r.occ===0)d.appendChild(el("p","","Empty. "+bedsPer+" beds free."));
+  else{d.appendChild(el("p","",r.occ+" of "+bedsPer+" beds occupied"));d.appendChild(el("p","",r.people.join(", ")))}
+}
+function renderComp(){
+  var ul=$("comp");ul.textContent="";
+  var list=complaints.filter(function(c){return filter==="all"||(filter==="open"?!c.done:c.done)});
+  if(!list.length){ul.appendChild(el("li","empty","Nothing here. New complaints will show up in this list."));}
+  list.forEach(function(c){
+    var li=el("li","row"),left=el("div"),t=el("div","t","Room "+c.room+": "+c.issue);
+    var tag=el("span","tag "+(c.done?"done":c.p),c.done?"resolved":c.p==="med"?"medium":c.p);t.appendChild(tag);
+    left.appendChild(t);li.appendChild(left);
+    if(!c.done){var b=el("button","act","Mark resolved");b.onclick=function(){c.done=true;refresh()};li.appendChild(b)}
+    ul.appendChild(li);
+  });
+}
+function renderVis(){
+  var ul=$("vis");ul.textContent="";
+  visitors.forEach(function(v){
+    var li=el("li","row"),left=el("div");
+    left.appendChild(el("div","t",v.name));left.appendChild(el("div","m","For "+v.to+" · "+v.room+" · in at "+v.time));
+    li.appendChild(left);
+    if(v.out)li.appendChild(el("span","tag low","checked out"));
+    else{var b=el("button","act","Check out");b.onclick=function(){v.out=true;renderVis();stats()};li.appendChild(b)}
+    ul.appendChild(li);
+  });
+}
+function stats(){
+  var occ=rooms.reduce(function(a,r){return a+r.occ},0),cap=rooms.length*bedsPer;
+  $("sBeds").textContent=occ+" / "+cap;$("sBar").style.width=Math.round(occ/cap*100)+"%";
+  var open=complaints.filter(function(c){return !c.done}).length;
+  $("sOpen").textContent=open;$("navBadge").textContent=open;$("navBadge").hidden=!open;
+  $("sVis").textContent=visitors.filter(function(v){return !v.out}).length;
+}
+document.querySelectorAll("#tabs button").forEach(function(b){
+  b.onclick=function(){filter=b.dataset.f;document.querySelectorAll("#tabs button").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});renderComp()};
+});
+$("date").textContent="Warden’s desk · "+new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+function renderAll(){
+  var ul=$("compAll");ul.textContent="";
+  complaints.slice().sort(function(a,b){return b.id-a.id}).forEach(function(c){
+    var li=el("li","row"),left=el("div"),t=el("div","t","Room "+c.room+": "+c.issue);
+    t.appendChild(el("span","tag "+(c.done?"done":c.p),c.done?"resolved":c.p==="med"?"medium":c.p));
+    left.appendChild(t);left.appendChild(el("div","m",c.cat||"General"));li.appendChild(left);
+    if(!c.done){var b=el("button","act","Mark resolved");b.onclick=function(){c.done=true;refresh()};li.appendChild(b)}
+    ul.appendChild(li);
+  });
+}
+function refresh(){renderComp();renderAll();stats()}
+function route(){
+  var v=location.hash.slice(1);if(["overview","complaints","submit"].indexOf(v)<0)v="overview";
+  document.querySelectorAll(".view").forEach(function(s){s.hidden=s.id!=="v-"+v});
+  document.querySelectorAll(".nav a").forEach(function(a){if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+$("form").addEventListener("submit",function(e){
+  e.preventDefault();
+  complaints.push({id:complaints.length+1,room:$("fRoom").value.trim(),issue:$("fDesc").value.trim(),p:$("fPri").value,cat:$("fCat").value,done:false});
+  e.target.reset();$("fNote").textContent="Complaint submitted. It now appears under Complaints.";refresh();
+});
+renderMap(null);renderComp();renderAll();renderVis();stats();route();
+</script>
+</body>
+</html>
